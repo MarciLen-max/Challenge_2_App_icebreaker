@@ -1,291 +1,98 @@
-//
-//  File.swift
-//  Challenge_2_App_icebreaker
-//
-//  Created by Mithun Nandhakumar on 12/3/26.
-//
-
-
 import SwiftUI
-import Playgrounds
 
 struct ContentView: View {
-var body: some View {
-ZStack{
-LinearGradient(colors: [.home, .home2], startPoint: .top, endPoint: .bottom)
-.ignoresSafeArea()
+    @State private var selectedGame: Game?
 
-VStack {
-Image(.linkdlogo)
-.resizable()
-.scaledToFit()
-.frame(width: 200, height: 75)
-Spacer()
+    private enum Game: String, CaseIterable, Identifiable {
+        case improv = "Improv Storytelling"
+        case whoSaidIt = "Who Said It?"
+        case linkUp = "Link’d Up"
+        case commonGround = "Common Ground"
 
-Text("Choose a game to play together on one device.")
-.font(.subheadline)
-.padding()
+        var id: Self { self }
 
+        var details: (description: String, players: String, icon: String, ink: Color, tint: Color) {
+            switch self {
+            case .improv:
+                ("Create a story together, one line at a time.", "3–6", "book.fill",
+                 Color(red: 0.45, green: 0.2, blue: 0.1), Color(red: 1, green: 0.95, blue: 0.75))
+            case .linkUp:
+                ("Call out answers and beat the clock together.", "2–6", "atom",
+                 Color(red: 0.15, green: 0.4, blue: 0.4), Color(red: 0.75, green: 0.92, blue: 0.9))
+            case .whoSaidIt:
+                ("Discuss who wrote each answer, then vote privately.", "3–6", "bubble.left.and.bubble.right.fill",
+                 Color(red: 0.55, green: 0.1, blue: 0.25), Color(red: 0.97, green: 0.78, blue: 0.85))
+            case .commonGround:
+                ("Find shared answers, collect symbols, and crack the exit code.", "2–6", "circle.grid.cross",
+                 Color(red: 0.15, green: 0.35, blue: 0.2), Color(red: 0.85, green: 0.95, blue: 0.8))
+            }
+        }
+    }
 
-//Card 1
-VStack(spacing: 30) {
-Button {
-print("Improv tapped")
-} label: {
-HStack(spacing:16) {
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 16) {
+                Image(.linkdlogo)
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 200, height: 75)
+                    .accessibilityLabel("Link’d")
 
+                Text("Choose a game to play together on one device.")
+                    .multilineTextAlignment(.center)
 
-ZStack {
-Circle()
-.fill(Color(red: 0.95, green: 0.75, blue: 0.3))
-.frame(width: 80, height: 80)
-Image(systemName: "book.fill")
-.font(.system(size: 36))
-.foregroundStyle(Color(red: 0.45, green: 0.2, blue: 0.1))
+                ForEach(Game.allCases) { game in
+                    gameCard(game)
+                }
+            }
+            .frame(maxWidth: 540)
+            .padding(20)
+            .frame(maxWidth: .infinity)
+        }
+        .foregroundStyle(.black)
+        .background {
+            LinearGradient(colors: [.home, .home2], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
+        .sheet(item: $selectedGame) { game in
+            switch game {
+            case .improv: ImprovStorytellingFlow()
+            case .linkUp: LinkUpGameView()
+            case .whoSaidIt: WhoSaidItGameView()
+            case .commonGround: CommonGroundGameView()
+            }
+        }
+    }
+
+    private func gameCard(_ game: Game) -> some View {
+        let details = game.details
+        return Button {
+            selectedGame = game
+        } label: {
+            HStack(spacing: 16) {
+                Image(systemName: details.icon)
+                    .font(.system(size: 28, weight: .semibold))
+                    .frame(width: 62, height: 62)
+                    .background(details.ink.opacity(0.12), in: Circle())
+                    .accessibilityHidden(true)
+                VStack(alignment: .leading, spacing: 4) {
+                    Text(game.rawValue).font(.headline)
+                    Text(details.description).font(.subheadline)
+                    Label("\(details.players) players", systemImage: "person.3.fill")
+                        .font(.caption.weight(.semibold))
+                }
+                .frame(maxWidth: .infinity, alignment: .leading)
+            }
+            .multilineTextAlignment(.leading)
+            .padding(14)
+            .foregroundStyle(details.ink)
+            .background(details.tint, in: .rect(cornerRadius: 20))
+            .overlay { RoundedRectangle(cornerRadius: 20).strokeBorder(details.ink, lineWidth: 2) }
+        }
+        .buttonStyle(.plain)
+    }
 }
 
-VStack(alignment: .leading, spacing: 4)
-{
-Text("IMPROV STORYTELLING")
-.font(.headline)
-Text("Create a story toether, one line at a time.")
-.font(.subheadline)
-HStack {
-Spacer()
-Image(systemName: "person.3.fill")
-Text("3-6")
-}
-.font(.subheadline)
-}
-.font(.subheadline)
-}
-.multilineTextAlignment(.leading)
-}
-.foregroundStyle(Color(red: 0.4, green: 0.15, blue: 0.1))
-.padding()
-.background(Color(red: 1.0, green: 0.95, blue: 0.75))
-.clipShape(RoundedRectangle(cornerRadius: 20))
-.overlay(RoundedRectangle(cornerRadius: 20)
-.stroke(Color(red: 0.45, green: 0.2, blue: 0.1),
-lineWidth: 3))
-}
-.padding()
-
-//card2
-
-VStack(spacing: 30) {
-Button {
-print("LINK'D UP")
-} label: {
-HStack(spacing:16) {
-
-
-ZStack {
-Circle()
-.fill(Color(red: 0.45, green: 0.75, blue: 0.75))
-.frame(width: 80, height: 80)
-Image(systemName: "atom")
-.font(.system(size: 36))
-.foregroundStyle(Color(red: 0.15, green: 0.4, blue: 0.4))
-}
-
-VStack(alignment: .leading, spacing: 4)
-{
-Text("LINK'D UP")
-.font(.headline)
-Text("Break the ice with questions that gradually go deeper.")
-.font(.subheadline)
-HStack {
-Spacer()
-Image(systemName: "person.3.fill")
-Text("3-6")
-}
-.font(.subheadline)
-}
-.font(.subheadline)
-}
-.multilineTextAlignment(.leading)
-}
-.foregroundStyle(Color(red: 0.75, green: 0.4, blue: 0.4))
-.padding()
-.background(Color(red: 0.75, green: 0.92, blue: 0.9))
-.clipShape(RoundedRectangle(cornerRadius: 20))
-.overlay(RoundedRectangle(cornerRadius: 20)
-.stroke(Color(red: 0.15, green: 0.4, blue: 0.4),
-lineWidth: 3))
-}
-.padding()
-
-//card 3
-
-VStack(spacing: 30) {
-Button {
-print("who said it tapped")
-} label: {
-HStack(spacing:16) {
-
-
-ZStack {
-Circle()
-.fill(Color(red: 0.9, green: 0.55, blue: 0.68))
-.frame(width: 80, height: 80)
-Image(systemName: "bubble.left.and.bubble.right.fill")
-.font(.system(size: 36))
-.foregroundStyle(Color(red: 0.55, green: 0.1, blue: 0.68))
-}
-
-VStack(alignment: .leading, spacing: 4)
-{
-Text("WHO SAID IT")
-.font(.headline)
-Text("Guess who wrote each answer and spot the fake.")
-.font(.subheadline)
-HStack {
-Spacer()
-Image(systemName: "person.3.fill")
-Text("3-6")
-}
-.font(.subheadline)
-}
-.font(.subheadline)
-}
-.multilineTextAlignment(.leading)
-}
-.foregroundStyle(Color(red: 0.55, green: 0.1, blue: 0.25))
-.padding()
-.background(Color(red: 0.97, green: 0.78, blue: 0.85))
-.clipShape(RoundedRectangle(cornerRadius: 20))
-.overlay(RoundedRectangle(cornerRadius: 20)
-.stroke(Color(red: 0.45, green: 0.2, blue: 0.1),
-lineWidth: 3))
-}
-.padding()
-
-//card4
-VStack(spacing: 30) {
-Button {
-print("Common Ground tapped")
-} label: {
-HStack(spacing:16) {
-
-
-ZStack {
-Circle()
-.fill(Color(red: 0.6, green: 0.85, blue: 0.55))
-.frame(width: 80, height: 80)
-Image(systemName: "circle.grid.cross")
-.font(.system(size: 36))
-.foregroundStyle(Color(red: 0.15, green: 0.35, blue: 0.2))
-}
-
-VStack(alignment: .leading, spacing: 4)
-{
-Text("COMMON GROUND")
-.font(.headline)
-Text("Find shared answers, collect symbols, and crack the exit code")
-.font(.subheadline)
-HStack {
-Spacer()
-Image(systemName: "person.3.fill")
-Text("3-6")
-
-}
-.font(.subheadline)
-}
-.multilineTextAlignment(.leading)
-}
-.foregroundStyle(Color(red: 0.15, green: 0.35, blue: 0.2))
-.padding()
-.background(Color(red: 0.85, green: 0.95, blue: 0.8))
-.clipShape(RoundedRectangle(cornerRadius: 20))
-.overlay(RoundedRectangle(cornerRadius: 20)
-.stroke(Color(red: 0.15, green: 0.35, blue: 0.2),
-lineWidth: 3))
-
-
-}
-.padding()
-}
-}
-}
-
-
-}
-
-
-
-
-// Text ("IMPROV\nSTORYTELLING")
-// .font(.title2)
-// .bold()
-// .multilineTextAlignment(.leading)
-// Spacer()
-// Image(systemName: "book.fill")
-// .font(.system(size: 40))
-// }
-// .foregroundStyle(Color(red:1.0, green:0.92, blue: 0.15))
-// .clipShape(RoundedRectangle(cornerRadius:20))
-// }
-// }
-
-//Text("2+")
-//  .foregroundStyle(.red)
-
-// Button {
-//
-// } label: {
-// HStack {
-// Text ("Who Said It")
-// .font(.title)
-// Spacer()
-// Text("2+")
-// .foregroundStyle(.red)
-// }
-// .padding()
-// }
-// .frame(height: 120)
-// .background(Color.gray.opacity(0.2))
-// .clipShape(RoundedRectangle(cornerRadius: 20))
-//
-// Button {
-//
-// } label: {
-// HStack {
-// Text ("Who Said It")
-// .font(.title)
-// Spacer()
-// Text("2+")
-// .foregroundStyle(.red)
-// }
-// .padding()
-// }
-// .frame(height: 120)
-// .background(Color.gray.opacity(0.2))
-// .clipShape(RoundedRectangle(cornerRadius: 20))
-//
-// Button {
-//
-// } label: {
-// HStack {
-// Text ("Who Said It")
-// .font(.title)
-// Spacer()
-// Text("2+")
-// .foregroundStyle(.red)
-// }
-// .padding()
-// }
-// .frame(height: 120)
-// .background(Color.gray.opacity(0.2))
-// .clipShape(RoundedRectangle(cornerRadius: 20))
-//
-// Spacer()
-// }
-// .padding()
-// }
-// }
-//}
-}
 #Preview {
-ContentView()
+    ContentView()
 }
