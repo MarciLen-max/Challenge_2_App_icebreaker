@@ -12,6 +12,8 @@ struct ImprovStorytellingGameScreen: View {
     @Binding var storyLine: String
     let onSubmit: () -> Void
     let onSkip: () -> Void
+    var challengeWord: String? = nil
+    var onWord: (() -> Void)? = nil
 
     var body: some View {
         ScrollView {
@@ -45,6 +47,17 @@ struct ImprovStorytellingGameScreen: View {
                 .padding(.vertical, 26)
 
                 responseField
+
+                if let onWord {
+                    HStack {
+                        Button("Need a word?", action: onWord)
+                            .buttonStyle(.bordered)
+                        if let challengeWord {
+                            Text(challengeWord).font(.headline)
+                        }
+                    }
+                    .padding(.top, 12)
+                }
 
                 action(currentTurn == totalTurns ? "FINISH STORY" : "NEXT PLAYER", primary: true, perform: onSubmit)
                     .disabled(storyLine.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
