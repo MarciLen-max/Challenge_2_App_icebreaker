@@ -32,7 +32,7 @@ struct LinkUpGameView: View {
             case .setup:
                 Text("Call out answers and beat the clock together.")
                 Picker("Players", selection: $players) {
-                    ForEach(2...6, id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(Player.supportedCounts, id: \.self) { Text("\($0)").tag($0) }
                 }
                 Picker("Vibe", selection: $vibe) {
                     ForEach(vibes.indices, id: \.self) { Text(vibes[$0]).tag($0) }

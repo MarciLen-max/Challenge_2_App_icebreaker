@@ -37,10 +37,11 @@ struct ImprovStorytellingGameScreen: View {
                     }
 
                     if !storySoFar.isEmpty {
-                        DisclosureGroup("Story so far") {
+                        VStack(alignment: .leading, spacing: 6) {
+                            Text("Story so far").font(.headline)
                             Text(storySoFar)
-                                .frame(maxWidth: .infinity, alignment: .leading)
                         }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                 }
                 .frame(maxWidth: .infinity, minHeight: promptHeight)

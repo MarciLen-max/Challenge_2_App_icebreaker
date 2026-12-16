@@ -9,7 +9,7 @@ struct WhoSaidItGameView: View {
     @State private var music: AVAudioPlayer?
     @State private var playerCount = 4
     @State private var answerCount = 3
-    @State private var names = Array(repeating: "", count: 6)
+    @State private var names = Array(repeating: "", count: Player.supportedCounts.upperBound)
     @State private var round: WhoSaidItRound?
     @State private var phoneReady = false
     @State private var draft = ""
@@ -107,8 +107,8 @@ struct WhoSaidItGameView: View {
 
             Label("# of Players", systemImage: "person.3.fill")
                 .font(.title2.bold())
-            HStack {
-                ForEach(3...6, id: \.self) { count in
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 46), spacing: 8)], alignment: .leading) {
+                ForEach(Player.supportedCounts, id: \.self) { count in
                     chip("\(count)", selected: playerCount == count) {
                         playerCount = count
                         answerCount = min(answerCount, count)
@@ -180,13 +180,15 @@ struct WhoSaidItGameView: View {
                         .font(.headline)
                     answerCard(game.currentAnswer)
                     Text("This sounds more like…").font(.headline)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], alignment: .leading, spacing: 8) {
-                        ForEach(game.players) { player in
-                            if player.id != game.activePlayer.id {
-                                chip(player.name, selected: vote == .player(player.id)) { vote = .player(player.id) }
+                    VoteChoiceLayout() {
+                        ForEach(game.players.filter { $0.id != game.activePlayer.id }) { player in
+                            chip(player.name, selected: vote == .player(player.id)) {
+                                vote = .player(player.id)
                             }
                         }
-                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody) { vote = .nobody }
+                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody) {
+                            vote = .nobody
+                        }
                     }
                     Text("See your own answer? Pick someone else as cover. It earns no point.")
                         .font(.subheadline)
@@ -248,7 +250,7 @@ struct WhoSaidItGameView: View {
                     if !phoneReady {
                         action("I’m \(game.activePlayer.name)") { phoneReady = true }
                     } else if game.phase == .writing {
-                        action("Save Answer & Pass Phone") {
+                        action(game.playerIndex + 1 == game.players.count ? "Save Answer & Start Discussion" : "Save Answer & Pass Phone") {
                             round?.saveAnswer(draft)
                             draft = ""
                             phoneReady = false
@@ -320,7 +322,11 @@ struct WhoSaidItGameView: View {
         }
     }
 
-    private func chip(_ title: String, selected: Bool, run: @escaping () -> Void) -> some View {
+    private func chip(
+        _ title: String,
+        selected: Bool,
+        run: @escaping () -> Void
+    ) -> some View {
         Button {
             if soundOn { AudioServicesPlaySystemSound(1104) }
             run()
@@ -366,4 +372,46 @@ struct WhoSaidItGameView: View {
 
 #Preview {
     WhoSaidItGameView()
+}
+
+
+private struct VoteChoiceLayout: Layout {
+    private let spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    private func frames(for subviews: Subviews, width: CGFloat) -> [CGRect] {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+
+        return subviews.map { subview in
+            let idealWidth = subview.sizeThatFits(.unspecified).width
+            let size = subview.sizeThatFits(ProposedViewSize(width: min(idealWidth, width), height: nil))
+            if x > 0, x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+
+            let frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            return frame
+        }
+    }
 }

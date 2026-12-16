@@ -58,7 +58,7 @@ struct CommonGroundGameView: View {
             } else {
                 Text("Solve three clues together. Each answer earns a symbol for the exit code.")
                 Picker("Players", selection: $players) {
-                    ForEach(2...6, id: \.self) { Text("\($0)").tag($0) }
+                    ForEach(Player.supportedCounts, id: \.self) { Text("\($0)").tag($0) }
                 }
                 Picker("Category", selection: $category) {
                     ForEach(categories.indices, id: \.self) { Text(categories[$0]).tag($0) }
@@ -100,13 +100,13 @@ struct CommonGroundGameView: View {
     private var trail: some View {
         HStack(alignment: .top, spacing: 4) {
             ForEach(stops.indices, id: \.self) { index in
-                let earned = index < answers.count
+                let earned = index < answers.count || index == stops.count - 1 && step == 4
                 VStack(spacing: 4) {
-                    Text(earned ? (marks[symbols[index]] ?? "") : "\(index + 1)")
+                    Text(earned ? (index < symbols.count ? marks[symbols[index], default: ""] : "✓") : "\(index + 1)")
                         .font(.title2.bold())
                         .accessibilityHidden(true)
                     Text(stops[index]).font(.caption.bold())
-                    if earned { Text(symbols[index]).font(.caption) }
+                    if earned && index < symbols.count { Text(symbols[index]).font(.caption) }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 8)

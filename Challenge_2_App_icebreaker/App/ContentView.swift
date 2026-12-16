@@ -11,19 +11,19 @@ struct ContentView: View {
 
         var id: Self { self }
 
-        var details: (description: String, players: String, icon: String, ink: Color, tint: Color) {
+        var details: (description: String, icon: String, ink: Color, tint: Color) {
             switch self {
             case .improv:
-                ("Create a story together, one line at a time.", "3–6", "book.fill",
+                ("Create a story together, one line at a time.", "book.fill",
                  Color(red: 0.45, green: 0.2, blue: 0.1), Color(red: 1, green: 0.95, blue: 0.75))
             case .linkUp:
-                ("Call out answers and beat the clock together.", "2–6", "atom",
+                ("Call out answers and beat the clock together.", "atom",
                  Color(red: 0.15, green: 0.4, blue: 0.4), Color(red: 0.75, green: 0.92, blue: 0.9))
             case .whoSaidIt:
-                ("Discuss who wrote each answer, then vote privately.", "3–6", "bubble.left.and.bubble.right.fill",
+                ("Discuss who wrote each answer, then vote privately.", "bubble.left.and.bubble.right.fill",
                  Color(red: 0.55, green: 0.1, blue: 0.25), Color(red: 0.97, green: 0.78, blue: 0.85))
             case .commonGround:
-                ("Find shared answers, collect symbols, and crack the exit code.", "2–6", "circle.grid.cross",
+                ("Find shared answers, collect symbols, and crack the exit code.", "circle.grid.cross",
                  Color(red: 0.15, green: 0.35, blue: 0.2), Color(red: 0.85, green: 0.95, blue: 0.8))
             }
         }
@@ -78,7 +78,7 @@ struct ContentView: View {
                 VStack(alignment: .leading, spacing: 4) {
                     Text(game.rawValue).font(.headline)
                     Text(details.description).font(.subheadline)
-                    Label("\(details.players) players", systemImage: "person.3.fill")
+                    Label("\(Player.supportedCounts.lowerBound)–\(Player.supportedCounts.upperBound) players", systemImage: "person.3.fill")
                         .font(.caption.weight(.semibold))
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
