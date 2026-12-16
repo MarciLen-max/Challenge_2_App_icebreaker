@@ -9,7 +9,7 @@ struct WhoSaidItGameView: View {
     @State private var music: AVAudioPlayer?
     @State private var playerCount = 4
     @State private var answerCount = 3
-    @State private var names = Array(repeating: "", count: 6)
+    @State private var names = Array(repeating: "", count: Player.supportedCounts.upperBound)
     @State private var round: WhoSaidItRound?
     @State private var phoneReady = false
     @State private var draft = ""
@@ -107,8 +107,8 @@ struct WhoSaidItGameView: View {
 
             Label("# of Players", systemImage: "person.3.fill")
                 .font(.title2.bold())
-            HStack {
-                ForEach(3...6, id: \.self) { count in
+            LazyVGrid(columns: [GridItem(.adaptive(minimum: 46), spacing: 8)], alignment: .leading) {
+                ForEach(Player.supportedCounts, id: \.self) { count in
                     chip("\(count)", selected: playerCount == count) {
                         playerCount = count
                         answerCount = min(answerCount, count)
@@ -248,7 +248,7 @@ struct WhoSaidItGameView: View {
                     if !phoneReady {
                         action("I’m \(game.activePlayer.name)") { phoneReady = true }
                     } else if game.phase == .writing {
-                        action("Save Answer & Pass Phone") {
+                        action(game.playerIndex + 1 == game.players.count ? "Save Answer & Start Discussion" : "Save Answer & Pass Phone") {
                             round?.saveAnswer(draft)
                             draft = ""
                             phoneReady = false

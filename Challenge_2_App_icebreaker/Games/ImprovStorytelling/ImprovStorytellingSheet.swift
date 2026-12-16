@@ -42,15 +42,12 @@ struct ImprovStorytellingSheet: View {
                     Label("# of Players", systemImage: "person.3.fill")
                         .font(.title.weight(.semibold))
 
-                    HStack(spacing: 10) {
-                        ForEach(3...6, id: \.self) { count in
-                            option("\(count)", selected: setup.playerCount == count) {
-                                setup.playerCount = count
-                            }
-                            .accessibilityLabel("\(count) players")
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: 8) { playerOptions }
+                        LazyVGrid(columns: [GridItem(.adaptive(minimum: 44), spacing: 8)], alignment: .leading) {
+                            playerOptions
                         }
                     }
-                    .padding(.leading, 34)
                 }
                 .frame(maxWidth: .infinity, alignment: .leading)
 
@@ -131,6 +128,15 @@ struct ImprovStorytellingSheet: View {
         }
         .multilineTextAlignment(.center)
         .frame(maxWidth: 355)
+    }
+
+    private var playerOptions: some View {
+        ForEach(Player.supportedCounts, id: \.self) { count in
+            option("\(count)", selected: setup.playerCount == count) {
+                setup.playerCount = count
+            }
+            .accessibilityLabel("\(count) players")
+        }
     }
 
     private var styleOptions: some View {
