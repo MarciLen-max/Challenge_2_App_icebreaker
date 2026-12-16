@@ -76,7 +76,7 @@ struct WhoSaidItGameView: View {
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .frame(minWidth: 44, maxWidth: fillsWidth ? .infinity : nil, minHeight: 44)
+                    .frame(minWidth: 44, minHeight: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
