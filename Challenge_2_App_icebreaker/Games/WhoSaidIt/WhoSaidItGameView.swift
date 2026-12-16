@@ -180,13 +180,13 @@ struct WhoSaidItGameView: View {
                         .font(.headline)
                     answerCard(game.currentAnswer)
                     Text("This sounds more like…").font(.headline)
-                    LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], alignment: .leading, spacing: 8) {
+                    VoteChoiceLayout() {
                         ForEach(game.players.filter { $0.id != game.activePlayer.id }) { player in
-                            chip(player.name, selected: vote == .player(player.id), fillsWidth: true) {
+                            chip(player.name, selected: vote == .player(player.id)) {
                                 vote = .player(player.id)
                             }
                         }
-                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody, fillsWidth: true) {
+                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody) {
                             vote = .nobody
                         }
                     }
@@ -325,7 +325,6 @@ struct WhoSaidItGameView: View {
     private func chip(
         _ title: String,
         selected: Bool,
-        fillsWidth: Bool = false,
         run: @escaping () -> Void
     ) -> some View {
         Button {
@@ -335,7 +334,7 @@ struct WhoSaidItGameView: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 10)
-                .frame(minWidth: 44, maxWidth: fillsWidth ? .infinity : nil, minHeight: 44)
+                .frame(minWidth: 44, minHeight: 44)
                 .foregroundStyle(selected ? .white : berry)
                 .background(selected ? berry : .white.opacity(0.55), in: Capsule())
                 .overlay { Capsule().strokeBorder(berry) }
@@ -373,4 +372,46 @@ struct WhoSaidItGameView: View {
 
 #Preview {
     WhoSaidItGameView()
+}
+
+
+private struct VoteChoiceLayout: Layout {
+    private let spacing: CGFloat = 8
+
+    func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
+        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
+        return CGSize(width: frames.map(\.maxX).max() ?? 0, height: frames.map(\.maxY).max() ?? 0)
+    }
+
+    func placeSubviews(in bounds: CGRect, proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) {
+        let frames = frames(for: subviews, width: proposal.width ?? .infinity)
+        for (subview, frame) in zip(subviews, frames) {
+            subview.place(
+                at: CGPoint(x: bounds.minX + frame.minX, y: bounds.minY + frame.minY),
+                anchor: .topLeading,
+                proposal: ProposedViewSize(frame.size)
+            )
+        }
+    }
+
+    private func frames(for subviews: Subviews, width: CGFloat) -> [CGRect] {
+        var x: CGFloat = 0
+        var y: CGFloat = 0
+        var rowHeight: CGFloat = 0
+
+        return subviews.map { subview in
+            let idealWidth = subview.sizeThatFits(.unspecified).width
+            let size = subview.sizeThatFits(ProposedViewSize(width: min(idealWidth, width), height: nil))
+            if x > 0, x + size.width > width {
+                x = 0
+                y += rowHeight + spacing
+                rowHeight = 0
+            }
+
+            let frame = CGRect(origin: CGPoint(x: x, y: y), size: size)
+            x += size.width + spacing
+            rowHeight = max(rowHeight, size.height)
+            return frame
+        }
+    }
 }
