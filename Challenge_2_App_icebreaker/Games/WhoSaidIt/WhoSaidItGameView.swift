@@ -76,7 +76,7 @@ struct WhoSaidItGameView: View {
                 }
             } label: {
                 Image(systemName: "xmark")
-                    .frame(minWidth: 44, minHeight: 44)
+                    .frame(minWidth: 44, maxWidth: fillsWidth ? .infinity : nil, minHeight: 44)
             }
             .buttonStyle(.plain)
             .accessibilityLabel("Close")
@@ -181,12 +181,14 @@ struct WhoSaidItGameView: View {
                     answerCard(game.currentAnswer)
                     Text("This sounds more like…").font(.headline)
                     LazyVGrid(columns: [GridItem(.adaptive(minimum: 130), spacing: 8)], alignment: .leading, spacing: 8) {
-                        ForEach(game.players) { player in
-                            if player.id != game.activePlayer.id {
-                                chip(player.name, selected: vote == .player(player.id)) { vote = .player(player.id) }
+                        ForEach(game.players.filter { $0.id != game.activePlayer.id }) { player in
+                            chip(player.name, selected: vote == .player(player.id), fillsWidth: true) {
+                                vote = .player(player.id)
                             }
                         }
-                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody) { vote = .nobody }
+                        chip("Nobody wrote this", selected: vote == WhoSaidItChoice.nobody, fillsWidth: true) {
+                            vote = .nobody
+                        }
                     }
                     Text("See your own answer? Pick someone else as cover. It earns no point.")
                         .font(.subheadline)
@@ -320,7 +322,12 @@ struct WhoSaidItGameView: View {
         }
     }
 
-    private func chip(_ title: String, selected: Bool, run: @escaping () -> Void) -> some View {
+    private func chip(
+        _ title: String,
+        selected: Bool,
+        fillsWidth: Bool = false,
+        run: @escaping () -> Void
+    ) -> some View {
         Button {
             if soundOn { AudioServicesPlaySystemSound(1104) }
             run()
@@ -328,7 +335,7 @@ struct WhoSaidItGameView: View {
             Text(title)
                 .font(.subheadline.weight(.semibold))
                 .padding(.horizontal, 10)
-                .frame(minWidth: 44, minHeight: 44)
+                .frame(minWidth: 44, maxWidth: fillsWidth ? .infinity : nil, minHeight: 44)
                 .foregroundStyle(selected ? .white : berry)
                 .background(selected ? berry : .white.opacity(0.55), in: Capsule())
                 .overlay { Capsule().strokeBorder(berry) }
